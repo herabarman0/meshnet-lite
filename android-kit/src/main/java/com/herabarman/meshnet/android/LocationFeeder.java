@@ -34,19 +34,19 @@ public final class LocationFeeder implements LocationListener {
 
     public void start() {
         if (active || lm == null) return;
-        try {
-            boolean any = false;
-            for (String provider : new String[]{LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER}) {
+        boolean any = false;
+        for (String provider : new String[]{LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER}) {
+            try {
                 if (!lm.isProviderEnabled(provider)) continue;
                 Location last = lm.getLastKnownLocation(provider);
                 if (last != null) onLocationChanged(last);
                 lm.requestLocationUpdates(provider, MIN_TIME_MS, MIN_DISTANCE_M, this, Looper.getMainLooper());
                 any = true;
+            } catch (SecurityException e) {
+                // this provider is not allowed (e.g. only approximate location was granted, so GPS is refused): keep the other one
             }
-            active = any;
-        } catch (SecurityException e) {
-            active = false;   // permission not granted (yet): call start() again after it is
         }
+        active = any;                 // false = no permission yet: call start() again after it is granted
     }
 
     /** The latest fix (any provider), or null. Used by the lost-phone finder. */
