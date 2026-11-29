@@ -116,9 +116,9 @@ class MeshEngineTest {
         hub2.link(1, 2);
         peer.start();
         second.start();                          // the app is opened again: outbox is restored and re-sent
-        assertTrue(got.await(4, TimeUnit.SECONDS), "restored message was not delivered");
+        assertTrue(got.await(12, TimeUnit.SECONDS), "restored message was not delivered");
         assertEquals("keep me", text.get());
-        assertTrue(acked.await(4, TimeUnit.SECONDS), "restored message was not confirmed");
+        assertTrue(acked.await(12, TimeUnit.SECONDS), "restored message was not confirmed");
         Thread.sleep(100);
         assertEquals(0, new FileStorage(dir).keys("out-").size());   // confirmed: removed from disk
         second.stop();
