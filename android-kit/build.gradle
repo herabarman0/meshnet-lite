@@ -37,7 +37,7 @@ afterEvaluate {
     publishing {
         publications {
             release(MavenPublication) {
-                artifactId = 'meshnet-android'
+                artifactId = 'meshnet-coreengine-android'
                 from components.release
             }
         }
