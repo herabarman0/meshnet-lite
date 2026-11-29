@@ -307,6 +307,7 @@ public final class MeshNet {
     public static String[] requiredPermissions() {
         List<String> p = new ArrayList<>();
         p.add("android.permission.ACCESS_FINE_LOCATION");
+        p.add("android.permission.ACCESS_COARSE_LOCATION");   // Android 12+: fine and coarse must be asked together, else the dialog is ignored
         if (Build.VERSION.SDK_INT >= 31) {
             p.add("android.permission.BLUETOOTH_SCAN");
             p.add("android.permission.BLUETOOTH_ADVERTISE");

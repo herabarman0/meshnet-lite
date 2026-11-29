@@ -2,7 +2,7 @@
 
 Decentralized, offline-first, quantum-resistant peer-to-peer mesh networking engine, virtual-clock simulator (1k–100k+ nodes), multi-platform SDKs (Android, Java/Desktop, Swift/iOS, C++17 native core), Node.js internet bridge, and Jetpack Compose showcase app (`com.herabarman.meshnet.app`).
 
-> Full wire & security specification: [`docs/PROTOCOL.md`](docs/PROTOCOL.md) · Multi-platform guide: [`docs/MULTIPLATFORM.md`](docs/MULTIPLATFORM.md) · App setup guide (Bengali): [`docs/SETUP.bn.md`](docs/SETUP.bn.md)
+> Full wire & security specification: [`docs/PROTOCOL.md`](docs/PROTOCOL.md) · Multi-platform guide: [`docs/MULTIPLATFORM.md`](docs/MULTIPLATFORM.md) · App setup guide (Bengali): [`docs/SETUP.bn.md`](docs/SETUP.bn.md) · Full guide: [`docs/GUIDE.bn.md`](docs/GUIDE.bn.md)
 
 ---
 
