@@ -25,7 +25,7 @@ configure(subprojects.findAll { it.name != 'app' && it.name != 'android-kit' }) 
         version = findProperty('releaseVersion') ?: '1.0.0-SNAPSHOT'
         java { withSourcesJar() }
         publishing {
-            publications { mavenJava(MavenPublication) { artifactId = "meshnet-$n"; from components.java } }
+            publications { mavenJava(MavenPublication) { artifactId = "meshnet-coreengine-$n"; from components.java } }
             repositories {
                 maven {
                     name = 'GitHubPackages'

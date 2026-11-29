@@ -25,7 +25,7 @@ repositories {
     }
 }
 dependencies {
-    implementation "com.herabarman.meshnet:meshnet-android:1.0.+"
+    implementation "com.herabarman.meshnet:meshnet-coreengine-android:1.0.+"
 }
 ```
 `1.0.+` মানে ১.০.x-এর সর্বশেষটা। নতুন ভার্সন publish করলে অ্যাপ পরের বিল্ডে নিজে নেয়।
