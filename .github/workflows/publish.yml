@@ -1,0 +1,38 @@
+name: publish
+# GitHub → Actions → "publish" → Run workflow. Publishes core + kit to YOUR PRIVATE GitHub Packages and
+# builds meshnet.jar (core + kit in one file) as a downloadable artifact. Nobody without a token can download the package.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, e.g. 1.0.3 (use the same text in the app: com.herabarman.meshnet:meshnet-kit:1.0.3)'
+        required: true
+        default: '1.0.0'
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Tests (all suites)
+        run: sh tools/build-and-test.sh 2>&1 | tee test-log.txt
+      - name: Publish core + kit, build meshnet.jar
+        run: chmod +x gradlew && ./gradlew --no-daemon -PreleaseVersion=${{ github.event.inputs.version }} :core:publish :kit:publish :android-kit:publish meshnetJar
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Android sources (copy into the app, see docs/SETUP.bn.md)
+        run: cd android-kit/src/main && zip -qr "$GITHUB_WORKSPACE/meshnet-android-kit-src.zip" java
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meshnet-jar
+          path: |
+            build/libs/meshnet-*.jar
+            android-kit/build/outputs/aar/*.aar
+            meshnet-android-kit-src.zip
+            test-log.txt

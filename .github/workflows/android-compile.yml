@@ -1,0 +1,43 @@
+name: android-compile
+# Manual only: GitHub → Actions → "android-compile" → Run workflow.
+# Compiles android-kit against the real Android SDK + Google Nearby in a throwaway Gradle project, so the code that
+# could not be compiled offline gets checked. NOT yet verified to pass: if it goes red, open the log and send it.
+on:
+  workflow_dispatch:
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Throwaway Android library project
+        run: |
+          set -e
+          mkdir -p /tmp/ak && cd /tmp/ak
+          mkdir -p src/main
+          cp -r "$GITHUB_WORKSPACE/android-kit/src/main/." src/main/
+          cp -r "$GITHUB_WORKSPACE/core/src/main/java" src/main/java-core
+          cp -r "$GITHUB_WORKSPACE/sample-app/src/main/java" src/main/java-sample
+          cp -r "$GITHUB_WORKSPACE/kit/src/main/java" src/main/java-kit
+          [ -f src/main/AndroidManifest.xml ] || printf '<manifest xmlns:android="http://schemas.android.com/apk/res/android"/>' > src/main/AndroidManifest.xml
+          echo "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }" > settings.gradle
+          echo "dependencyResolutionManagement { repositories { google(); mavenCentral() } }" >> settings.gradle
+          echo "rootProject.name='ak'" >> settings.gradle
+          cat > build.gradle <<'G'
+          plugins { id 'com.android.library' version '8.5.2' }
+          android {
+            namespace 'com.herabarman.meshnet.android'
+            compileSdk 34
+            defaultConfig { minSdk 24 }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
+            sourceSets.main.java.srcDirs = ['src/main/java', 'src/main/java-core', 'src/main/java-kit', 'src/main/java-sample']
+          }
+          dependencies { implementation 'com.google.android.gms:play-services-nearby:19.3.0' }
+          G
+          sed -i 's/^          //' build.gradle
+      - name: Compile
+        working-directory: /tmp/ak
+        run: gradle --no-daemon compileDebugJavaWithJavac
